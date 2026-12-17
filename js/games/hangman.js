@@ -1,19 +1,36 @@
 
 export function play(m, onDone, level = 1) {
     const words = [
-        "CAT", "MOON", "STAR", "ROBOT", "GALAXY",
-        "PUZZLE", "BROWSER", "JAVASCRIPT", "KEYBOARD",
-        "DATABASE", "ALGORITHM", "FUNCTION", "FRAMEWORK",
-        "DEVELOPER", "PROCESSOR", "ENCRYPTION",
-        "PROGRAMMING", "ARTIFICIAL", "INFORMATION",
-        "CYBERSECURITY"
+        ["CAT", "A small pet animal that says Meow."],
+        ["MOON", "You can see this in the night sky."],
+        ["STAR", "A tiny shining object in the night sky."],
+        ["ROBOT", "A machine that can do tasks like humans."],
+        ["GALAXY", "A huge group of stars in space."],
+        ["PUZZLE", "A game that makes you think."],
+        ["BROWSER", "Software used to open websites."],
+        ["JAVASCRIPT", "A programming language used to make websites interactive."],
+        ["KEYBOARD", "A device used to type letters."],
+        ["DATABASE", "A place where information is stored."],
+        ["ALGORITHM", "A step-by-step method to solve a problem."],
+        ["FUNCTION", "A reusable block of code."],
+        ["FRAMEWORK", "A collection of tools used to build software."],
+        ["DEVELOPER", "A person who creates software."],
+        ["PROCESSOR", "The brain of a computer."],
+        ["ENCRYPTION", "The process of protecting information by changing it into a secret code."],
+        ["PROGRAMMING", "The process of writing computer instructions."],
+        ["ARTIFICIAL", "Something made by humans, not natural."],
+        ["INFORMATION", "Useful facts and details about something."],
+        ["CYBERSECURITY", "Protecting computers and data from online attacks."]
     ];
 
-    const w = words[Math.min(level - 1, words.length - 1)];
+    const current = words[Math.max(0, Math.min(19, level - 1))];
+    const w = current[0];
+    const hint = current[1];
 
     let used = [];
     let wrong = 0;
     let done = false;
+    let hintUsed = false;
 
     function finish(win) {
         if (done) return;
@@ -49,6 +66,20 @@ export function play(m, onDone, level = 1) {
                     ).join(" ")}
                 </p>
 
+                <button
+                    class="game-btn"
+                    id="hintBtn"
+                    ${hintUsed || done ? "disabled" : ""}
+                >
+                    💡 ${hintUsed ? "Hint Used" : "Show Hint"}
+                </button>
+
+                ${hintUsed ? `
+                    <p class="hint-text">💡 Hint: ${hint}</p>
+                ` : ""}
+
+                <p>Wrong guesses: ${wrong}/6</p>
+
                 <div>
                     ${"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(c => `
                         <button
@@ -63,7 +94,16 @@ export function play(m, onDone, level = 1) {
             </div>
         `;
 
-        m.querySelectorAll("button").forEach(button => {
+        const hintBtn = m.querySelector("#hintBtn");
+
+        hintBtn.onclick = () => {
+            if (done || hintUsed) return;
+
+            hintUsed = true;
+            draw();
+        };
+
+        m.querySelectorAll("[data-c]").forEach(button => {
             button.onclick = () => {
                 if (done) return;
 
