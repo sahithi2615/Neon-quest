@@ -1,4 +1,3 @@
-
 import { games } from "./games/index.js";
 import { startGame } from "./game-loader.js";
 
@@ -684,7 +683,7 @@ async function launch() {
 
     if (!currentGame) return;
 
-    // NEW: Smoothly scroll down to the game area
+    // Smoothly scroll down to the game area
     scrollToGame();
 
     $("resultBar").classList.add("hidden");
@@ -810,6 +809,24 @@ async function launch() {
 
                     launch();
                 };
+
+
+                // HANGMAN: AUTO SCROLL TO NEXT LEVEL BUTTON
+
+                if (currentGame.id === "hangman") {
+
+                    setTimeout(() => {
+
+                        $("nextLevelBtn")?.scrollIntoView({
+
+                            behavior: "smooth",
+
+                            block: "center"
+
+                        });
+
+                    }, 150);
+                }
             }
         },
 
