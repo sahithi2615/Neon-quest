@@ -126,7 +126,6 @@ $("authForm").onsubmit = async event => {
     }
 
     $("authSubmit").disabled = true;
-
     msg("Please wait…");
 
     try {
@@ -150,7 +149,7 @@ $("authForm").onsubmit = async event => {
             authMode === "signup"
         ) {
 
-            msg("Account created! Check your email to confirm, then login.");
+            msg("Account created! You can now login.");
 
         } else if (result.data.session) {
 
@@ -179,7 +178,6 @@ $("logoutBtn").onclick = async () => {
     }
 
     user = null;
-
     progress = {};
     levelProgress = {};
 
@@ -225,7 +223,6 @@ async function loadProgress() {
             .eq("user_id", user.id);
 
         if (!error) {
-
             (data || []).forEach(item => {
                 progress[item.game_key] = item;
             });
@@ -271,9 +268,7 @@ async function saveScore(game, score) {
         ),
 
         last_score: score,
-
         plays: (old.plays || 0) + 1,
-
         xp: (old.xp || 0) + Math.max(5, score),
 
         updated_at: new Date().toISOString()
@@ -321,7 +316,6 @@ async function saveLevel(game, level, score) {
         ),
 
         completed: true,
-
         updated_at: new Date().toISOString()
     };
 
@@ -357,29 +351,21 @@ function renderDashboard() {
         progress[game.id] || {}
     );
 
-    // TOTAL XP
-
     $("totalXp").textContent = rows.reduce(
         (sum, item) => sum + (item.xp || 0),
         0
     );
-
-    // GAMES PLAYED
 
     $("gamesPlayed").textContent = rows.reduce(
         (sum, item) => sum + (item.plays || 0),
         0
     );
 
-    // BEST SCORE
-
     $("bestScore").textContent = Math.max(
         0,
         ...rows.map(item => item.best_score || 0)
     );
 
-
-    // GAME CARDS
 
     $("gameGrid").innerHTML = games.map(game => {
 
@@ -407,8 +393,6 @@ function renderDashboard() {
     }).join("");
 
 
-    // OPEN GAME ON CARD CLICK
-
     document.querySelectorAll(".game-card").forEach(card => {
 
         card.onclick = () => {
@@ -418,15 +402,11 @@ function renderDashboard() {
     });
 
 
-    // GAME LEVEL PROGRESS
-
     $("progressList").innerHTML = games.map(game => {
 
         const completed = Object.values(
             levelProgress[game.id] || {}
         ).filter(item => item.completed).length;
-
-        // FIXED: PROGRESS BAR BASED ON COMPLETED LEVELS
 
         const percentage = Math.min(
             100,
@@ -533,8 +513,6 @@ function renderLevelPicker() {
     `;
 
 
-    // LEVEL BUTTON CLICK
-
     $("levelPicker")
         .querySelectorAll(".level-btn:not(:disabled)")
         .forEach(button => {
@@ -581,15 +559,15 @@ function openGame(id) {
         game.id === id
     );
 
+    if (!currentGame) return;
+
     selectedLevel = unlockedLevel(id);
 
     $("dashboardView").classList.add("hidden");
     $("gameView").classList.remove("hidden");
 
     $("gameTitle").textContent = currentGame.title;
-
     $("gameTagline").textContent = currentGame.short;
-
     $("gameCategory").textContent = currentGame.category;
 
     $("gameNumber").textContent =
@@ -622,6 +600,19 @@ function openGame(id) {
         </div>
 
     `;
+}
+
+
+// ==========================================
+// SCROLL TO GAME AREA
+// ==========================================
+
+function scrollToGame() {
+
+    $("gameMount").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
 }
 
 
@@ -660,7 +651,6 @@ function showHow() {
 
 $("showHowBtn").onclick = showHow;
 
-
 $("closeHow").onclick = () => {
 
     $("howModal").classList.add("hidden");
@@ -693,6 +683,9 @@ $("startBtn").onclick = launch;
 async function launch() {
 
     if (!currentGame) return;
+
+    // NEW: Smoothly scroll down to the game area
+    scrollToGame();
 
     $("resultBar").classList.add("hidden");
 
@@ -788,8 +781,6 @@ async function launch() {
                 `;
 
             } else {
-
-                // NEXT LEVEL BUTTON
 
                 const next = selectedLevel + 1;
 
@@ -891,36 +882,23 @@ $("resetProgressBtn").onclick = async () => {
 
     try {
 
-        // DELETE CURRENT USER SCORES
-
         const { error: scoreError } = await db
-
             .from("game_progress")
-
             .delete()
-
             .eq("user_id", user.id);
 
         if (scoreError) throw scoreError;
 
 
-        // DELETE CURRENT USER LEVELS
-
         const { error: levelError } = await db
-
             .from("game_level_progress")
-
             .delete()
-
             .eq("user_id", user.id);
 
         if (levelError) throw levelError;
 
 
-        // RESET LOCAL DATA
-
         progress = {};
-
         levelProgress = {};
 
         renderDashboard();
