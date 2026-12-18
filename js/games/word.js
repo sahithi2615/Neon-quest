@@ -46,16 +46,26 @@ export function play(m, onDone, level = 1) {
         </div>
     `;
 
-    m.querySelector("#check").onclick = () => {
+    // COMMON SUBMIT FUNCTION
+    function checkAnswer() {
         if (finished) return;
 
-        const answer = m.querySelector("#ans")
-            .value.trim().toUpperCase();
+        const input = m.querySelector("#ans");
+
+        const answer = input.value.trim().toUpperCase();
 
         const hint = m.querySelector("#hint");
 
+        if (answer === "") {
+            hint.textContent = "⚠️ Please enter your answer!";
+            input.focus();
+            return;
+        }
+
         if (answer !== w) {
             hint.textContent = "❌ Not quite. Try again!";
+            input.value = "";
+            input.focus();
             return;
         }
 
@@ -64,5 +74,16 @@ export function play(m, onDone, level = 1) {
         hint.textContent = "🎉 Correct word! Level passed!";
 
         onDone(100, true);
-    };
+    }
+
+    // SUBMIT BUTTON CLICK
+    m.querySelector("#check").onclick = checkAnswer;
+
+    // ENTER KEY SUBMISSION
+    m.querySelector("#ans").addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            checkAnswer();
+        }
+    });
 }

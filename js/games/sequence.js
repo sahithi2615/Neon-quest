@@ -57,18 +57,23 @@ export function play(m, onDone, level = 1) {
             </button>
         `);
 
-        m.querySelector("#go").onclick = () => {
+        const answerInput = m.querySelector("#answer");
+        const goButton = m.querySelector("#go");
+
+        function checkAnswer() {
             if (finished) return;
 
-            const answer = m.querySelector("#answer")
-                .value.replace(/\D/g, "");
+            const answer = answerInput.value.replace(/\D/g, "");
 
             if (answer.length !== len) {
                 alert(`Please enter all ${len} digits.`);
+                answerInput.focus();
                 return;
             }
 
             finished = true;
+            goButton.disabled = true;
+            answerInput.disabled = true;
 
             const passed = answer === seq.join("");
 
@@ -89,6 +94,18 @@ export function play(m, onDone, level = 1) {
 
                 onDone(0, false);
             }
-        };
+        }
+
+        goButton.onclick = checkAnswer;
+
+        answerInput.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                checkAnswer();
+            }
+        });
+
+        answerInput.focus();
+
     }, displayTime);
 }

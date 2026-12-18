@@ -79,13 +79,23 @@ export function play(m, onDone, level = 1) {
             </div>
         `;
 
-        m.querySelector("#go").onclick = () => {
-            const answer = m.querySelector("#ans").value;
+        // COMMON SUBMIT FUNCTION
+        function submitAnswer() {
+            const input = m.querySelector("#ans");
+
+            if (!input || input.disabled) return;
+
+            const answer = input.value;
 
             if (answer.trim() === "") {
                 alert("Please enter your answer!");
+                input.focus();
                 return;
             }
+
+            // Prevent duplicate submission
+            input.disabled = true;
+            m.querySelector("#go").disabled = true;
 
             if (Number(answer) === ans) {
                 score++;
@@ -93,7 +103,18 @@ export function play(m, onDone, level = 1) {
 
             i++;
             next();
-        };
+        }
+
+        // SUBMIT BUTTON
+        m.querySelector("#go").onclick = submitAnswer;
+
+        // ENTER KEY SUBMISSION
+        m.querySelector("#ans").addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                submitAnswer();
+            }
+        });
     }
 
     next();

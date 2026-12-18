@@ -35,13 +35,11 @@ export function play(m, onDone, level = 1) {
                 <p>Great reflexes! Get ready for the next level.</p>
             `);
 
-            // No pass/fail: completion automatically unlocks next level.
             onDone(totalScore);
             return;
         }
 
         round++;
-
         waiting = false;
 
         showScreen(`
@@ -53,6 +51,7 @@ export function play(m, onDone, level = 1) {
                 WAIT...
             </button>
             <p id="raceMessage">Don't click too early!</p>
+            <p>Press ENTER or click the button!</p>
         `);
 
         const button = m.querySelector("#raceBtn");
@@ -60,40 +59,7 @@ export function play(m, onDone, level = 1) {
         button.style.background = "#ff4545";
         button.style.color = "white";
 
-        // Random waiting time before green signal.
-        const delay = 1500 + Math.random() * 2500;
-
-        reactionTimer = setTimeout(() => {
-            if (finished) return;
-
-            waiting = true;
-            startTime = performance.now();
-
-            button.textContent = "🟢 GO! CLICK NOW!";
-            button.style.background = "#35e28a";
-            button.style.color = "#07120b";
-
-            m.querySelector("#raceMessage").textContent =
-                "React as fast as you can!";
-
-            timeoutTimer = setTimeout(() => {
-                if (!waiting || finished) return;
-
-                waiting = false;
-
-                button.disabled = true;
-
-                m.querySelector("#raceMessage").textContent =
-                    "⏰ Time is up! 0 points.";
-
-                totalScore += 0;
-
-                setTimeout(nextRound, 1000);
-            }, 5000);
-
-        }, delay);
-
-        button.onclick = () => {
+        function react() {
             if (finished || button.disabled) return;
 
             if (!waiting) {
@@ -116,7 +82,6 @@ export function play(m, onDone, level = 1) {
                 performance.now() - startTime
             );
 
-            // Faster reaction gives a higher score.
             const points = Math.max(
                 0,
                 Math.min(
@@ -137,7 +102,46 @@ export function play(m, onDone, level = 1) {
             `;
 
             setTimeout(nextRound, 1300);
+        }
+
+        button.onclick = react;
+
+        // Enter key works like clicking the race button.
+        m.onkeydown = (event) => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                react();
+            }
         };
+
+        const delay = 1500 + Math.random() * 2500;
+
+        reactionTimer = setTimeout(() => {
+            if (finished) return;
+
+            waiting = true;
+            startTime = performance.now();
+
+            button.textContent = "🟢 GO! CLICK NOW!";
+            button.style.background = "#35e28a";
+            button.style.color = "#07120b";
+
+            m.querySelector("#raceMessage").textContent =
+                "React as fast as you can!";
+
+            timeoutTimer = setTimeout(() => {
+                if (!waiting || finished) return;
+
+                waiting = false;
+                button.disabled = true;
+
+                m.querySelector("#raceMessage").textContent =
+                    "⏰ Time is up! 0 points.";
+
+                setTimeout(nextRound, 1000);
+            }, 5000);
+
+        }, delay);
     }
 
     nextRound();

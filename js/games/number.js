@@ -75,7 +75,8 @@ export function play(m, onDone, level = 1) {
         }
     }
 
-    m.querySelector("#go").onclick = () => {
+    // COMMON SUBMIT FUNCTION
+    function checkGuess() {
         if (finished) return;
 
         const input = m.querySelector("#guess");
@@ -88,6 +89,7 @@ export function play(m, onDone, level = 1) {
             n > max
         ) {
             alert(`Enter a whole number between 1 and ${max}.`);
+            input.focus();
             return;
         }
 
@@ -103,6 +105,19 @@ export function play(m, onDone, level = 1) {
                 n < secret
                     ? `Go higher! ${attempts - tries} attempts left.`
                     : `Go lower! ${attempts - tries} attempts left.`;
+
+            input.focus();
         }
-    };
+    }
+
+    // BUTTON CLICK
+    m.querySelector("#go").onclick = checkGuess;
+
+    // ENTER KEY SUBMISSION
+    m.querySelector("#guess").addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            checkGuess();
+        }
+    });
 }

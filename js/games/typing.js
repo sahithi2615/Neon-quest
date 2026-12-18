@@ -55,20 +55,24 @@ export function play(m, onDone, level = 1) {
         </div>
     `;
 
-    m.querySelector("#go").onclick = () => {
+    // COMMON SUBMIT FUNCTION
+    function finishTyping() {
         if (finished) return;
 
-        const typed = m.querySelector("#typed").value.trim();
+        const input = m.querySelector("#typed");
+        const typed = input.value.trim();
         const hint = m.querySelector("#hint");
 
         if (typed !== phrase) {
             hint.textContent = "❌ Phrase does not match. Try again!";
+            input.focus();
             return;
         }
 
         finished = true;
 
         const sec = (Date.now() - start) / 1000;
+
         const score = Math.max(
             60,
             Math.round(100 - sec)
@@ -77,6 +81,20 @@ export function play(m, onDone, level = 1) {
         hint.textContent =
             `🎉 Completed in ${sec.toFixed(1)} seconds!`;
 
+        input.disabled = true;
+        m.querySelector("#go").disabled = true;
+
         onDone(score, true);
-    };
+    }
+
+    // FINISH BUTTON
+    m.querySelector("#go").onclick = finishTyping;
+
+    // ENTER KEY SUBMISSION
+    m.querySelector("#typed").addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            finishTyping();
+        }
+    });
 }
