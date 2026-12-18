@@ -1,6 +1,7 @@
 
 export function play(m, onDone, level = 1) {
     const totalRounds = 5;
+    const passingScore = 200;
 
     let round = 0;
     let totalScore = 0;
@@ -25,17 +26,34 @@ export function play(m, onDone, level = 1) {
             finished = true;
 
             const average = Math.round(totalScore / totalRounds);
+            const passed = totalScore >= passingScore;
 
             showScreen(`
-                <div class="big-number">🏁</div>
-                <h2>RACE COMPLETE!</h2>
+                <div class="big-number">
+                    ${passed ? "🏆" : "❌"}
+                </div>
+
+                <h2>
+                    ${passed ? "LEVEL PASSED!" : "LEVEL FAILED!"}
+                </h2>
+
                 <p>Level ${level} completed!</p>
+
                 <h2>${totalScore} / 500 POINTS</h2>
+
                 <p>Average score: ${average} / 100</p>
-                <p>Great reflexes! Get ready for the next level.</p>
+
+                <p>Minimum passing score: ${passingScore}</p>
+
+                <p>
+                    ${passed
+                        ? "🎉 Great reflexes! Next level unlocked."
+                        : "You need at least 200 points. Try again!"
+                    }
+                </p>
             `);
 
-            onDone(totalScore);
+            onDone(totalScore, passed);
             return;
         }
 
@@ -44,13 +62,21 @@ export function play(m, onDone, level = 1) {
 
         showScreen(`
             <p>LEVEL ${level} • ROUND ${round}/${totalRounds}</p>
+
             <h2>REACTION RACER</h2>
+
             <div class="big-number">🏎️</div>
+
             <p>Wait for the GREEN signal...</p>
+
             <button id="raceBtn" class="game-btn">
                 WAIT...
             </button>
-            <p id="raceMessage">Don't click too early!</p>
+
+            <p id="raceMessage">
+                Don't click too early!
+            </p>
+
             <p>Press ENTER or click the button!</p>
         `);
 
@@ -106,7 +132,6 @@ export function play(m, onDone, level = 1) {
 
         button.onclick = react;
 
-        // Enter key works like clicking the race button.
         m.onkeydown = (event) => {
             if (event.key === "Enter") {
                 event.preventDefault();
