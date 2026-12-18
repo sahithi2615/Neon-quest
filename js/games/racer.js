@@ -7,9 +7,11 @@ export function play(m, onDone, level = 1) {
     let totalScore = 0;
     let reactionTimer = null;
     let timeoutTimer = null;
+    let nextTimer = null;
     let startTime = 0;
     let waiting = false;
     let finished = false;
+    let roundActive = false;
 
     function showScreen(content) {
         m.innerHTML = `
@@ -19,11 +21,21 @@ export function play(m, onDone, level = 1) {
         `;
     }
 
+    function cleanupTimers() {
+        clearTimeout(reactionTimer);
+        clearTimeout(timeoutTimer);
+        clearTimeout(nextTimer);
+    }
+
     function nextRound() {
         if (finished) return;
 
+        cleanupTimers();
+
         if (round >= totalRounds) {
             finished = true;
+            roundActive = false;
+            waiting = false;
 
             const average = Math.round(totalScore / totalRounds);
             const passed = totalScore >= passingScore;
@@ -33,16 +45,13 @@ export function play(m, onDone, level = 1) {
                     ${passed ? "🏆" : "❌"}
                 </div>
 
-                <h2>
-                    ${passed ? "LEVEL PASSED!" : "LEVEL FAILED!"}
-                </h2>
+                <h2>${passed ? "LEVEL PASSED!" : "LEVEL FAILED!"}</h2>
 
-                <p>Level ${level} completed!</p>
+                <p>Level ${level}</p>
 
                 <h2>${totalScore} / 500 POINTS</h2>
 
                 <p>Average score: ${average} / 100</p>
-
                 <p>Minimum passing score: ${passingScore}</p>
 
                 <p>
@@ -53,29 +62,28 @@ export function play(m, onDone, level = 1) {
                 </p>
             `);
 
+            document.removeEventListener("keydown", handleEnter);
             onDone(totalScore, passed);
             return;
         }
 
         round++;
         waiting = false;
+        roundActive = true;
 
         showScreen(`
             <p>LEVEL ${level} • ROUND ${round}/${totalRounds}</p>
-
             <h2>REACTION RACER</h2>
 
             <div class="big-number">🏎️</div>
 
             <p>Wait for the GREEN signal...</p>
 
-            <button id="raceBtn" class="game-btn">
+            <button id="raceBtn" class="game-btn" type="button">
                 WAIT...
             </button>
 
-            <p id="raceMessage">
-                Don't click too early!
-            </p>
+            <p id="raceMessage">Don't click too early!</p>
 
             <p>Press ENTER or click the button!</p>
         `);
@@ -86,23 +94,29 @@ export function play(m, onDone, level = 1) {
         button.style.color = "white";
 
         function react() {
-            if (finished || button.disabled) return;
+            if (finished || !roundActive || button.disabled) return;
 
+            // False start
             if (!waiting) {
+                roundActive = false;
+
                 clearTimeout(reactionTimer);
+                clearTimeout(timeoutTimer);
 
                 button.disabled = true;
 
                 m.querySelector("#raceMessage").textContent =
                     "❌ False start! 0 points.";
 
-                setTimeout(nextRound, 1000);
+                nextTimer = setTimeout(nextRound, 1000);
                 return;
             }
 
-            clearTimeout(timeoutTimer);
-
+            // Valid reaction
             waiting = false;
+            roundActive = false;
+
+            clearTimeout(timeoutTimer);
 
             const reactionTime = Math.round(
                 performance.now() - startTime
@@ -127,22 +141,15 @@ export function play(m, onDone, level = 1) {
                 Round score: <b>${points}/100</b>
             `;
 
-            setTimeout(nextRound, 1300);
+            nextTimer = setTimeout(nextRound, 1300);
         }
 
         button.onclick = react;
 
-        m.onkeydown = (event) => {
-            if (event.key === "Enter") {
-                event.preventDefault();
-                react();
-            }
-        };
-
         const delay = 1500 + Math.random() * 2500;
 
         reactionTimer = setTimeout(() => {
-            if (finished) return;
+            if (finished || !roundActive) return;
 
             waiting = true;
             startTime = performance.now();
@@ -155,19 +162,39 @@ export function play(m, onDone, level = 1) {
                 "React as fast as you can!";
 
             timeoutTimer = setTimeout(() => {
-                if (!waiting || finished) return;
+                if (!waiting || finished || !roundActive) return;
 
                 waiting = false;
+                roundActive = false;
+
                 button.disabled = true;
 
                 m.querySelector("#raceMessage").textContent =
                     "⏰ Time is up! 0 points.";
 
-                setTimeout(nextRound, 1000);
+                nextTimer = setTimeout(nextRound, 1000);
             }, 5000);
 
         }, delay);
     }
+
+    function handleEnter(event) {
+        if (event.key !== "Enter") return;
+
+        // Ignore Enter when the game is not active.
+        if (!m.isConnected || finished || !roundActive) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        const button = m.querySelector("#raceBtn");
+
+        if (button && !button.disabled) {
+            button.click();
+        }
+    }
+
+    document.addEventListener("keydown", handleEnter);
 
     nextRound();
 }
